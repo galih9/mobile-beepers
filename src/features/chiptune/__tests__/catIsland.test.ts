@@ -30,12 +30,12 @@ describe("meow presets", () => {
 });
 
 describe("Cat Island demo", () => {
-	it("is a valid 16-bar modern song", () => {
+	it("is a valid 32-bar modern song", () => {
 		expect(MODERN_DEMO_SONGS).toContain(catIslandSong);
 		expect(getDemoSongMetadata(catIslandSong.id).category).toBe("ambient");
 		const ids = new Set<string>();
 		for (const channel of catIslandSong.channels) {
-			expect(channel.barSequence).toHaveLength(16);
+			expect(channel.barSequence).toHaveLength(32);
 			for (const pattern of Object.values(channel.patterns)) {
 				for (const note of pattern.notes) {
 					expect(ids.has(note.id)).toBe(false);
@@ -52,11 +52,11 @@ describe("Cat Island demo", () => {
 
 	it("keeps chord tones on the beats of both melodies", () => {
 		for (const id of ["ci-cat", "ci-piano"]) {
-			for (let bar = 0; bar < 16; bar += 1) {
+			for (let bar = 0; bar < 32; bar += 1) {
 				for (const note of notesInBar(channelById(id), bar)) {
 					if (note.step % 4 === 0) {
 						expect(
-							CAT_ISLAND_CHORDS[bar]?.tones,
+							CAT_ISLAND_CHORDS[bar]?.[note.step < 8 ? 0 : 1].tones,
 							`${id} bar ${bar + 1} step ${note.step}`
 						).toContain(note.pitch % 12);
 					}
@@ -65,14 +65,11 @@ describe("Cat Island demo", () => {
 		}
 	});
 
-	it("leaves room for the cat: no clashes, no kick or snare", () => {
-		for (let bar = 0; bar < 16; bar += 1) {
+	it("keeps the cat low and lets the piano answer only when it rests", () => {
+		for (let bar = 0; bar < 32; bar += 1) {
 			const cat = notesInBar(channelById("ci-cat"), bar);
-			const chords = notesInBar(channelById("ci-piano-chords"), bar);
-			if (cat.length > 0) {
-				expect(Math.max(...chords.map((note) => note.pitch))).toBeLessThan(
-					Math.min(...cat.map((note) => note.pitch))
-				);
+			for (const note of cat) {
+				expect(note.pitch).toBeLessThanOrEqual(74);
 			}
 			for (const note of notesInBar(channelById("ci-piano"), bar)) {
 				const overlaps = cat.some(
@@ -87,16 +84,19 @@ describe("Cat Island demo", () => {
 			}
 		}
 	});
-});
 
-describe("Cat Island energy", () => {
-	it("starts on a meow and keeps the melodies busy", () => {
-		const cat = channelById("ci-cat");
-		expect(notesInBar(cat, 0)[0]?.step).toBe(0);
-		const melodyNotes = ["ci-cat", "ci-kitten", "ci-piano"]
-			.flatMap((id) => Object.values(channelById(id).patterns))
-			.reduce((total, pattern) => total + pattern.notes.length, 0);
-		expect(melodyNotes / 16).toBeGreaterThan(6);
+	it("brings the hook back in three of the four sections", () => {
+		const hookAt = (start: number): Array<Array<number>> =>
+			[0, 1, 2, 3, 4, 5].flatMap((bar) =>
+				notesInBar(channelById("ci-cat"), start + bar).map((note) => [
+					bar,
+					note.step,
+					note.pitch,
+				])
+			);
+		expect(hookAt(8)).toEqual(hookAt(0));
+		expect(hookAt(24)).toEqual(hookAt(0));
+		expect(hookAt(16)).not.toEqual(hookAt(0));
 	});
 });
 

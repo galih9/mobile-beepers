@@ -50,7 +50,7 @@ export const DEMO_SONG_METADATA: Record<string, DemoSongMetadata> = {
 		category: "ambient",
 		badge: "New · Island Loop",
 		description:
-			"Bouncy C-major island loop: a cat meows a hopping tune from the first beat, a kitten answers, and a skipping piano keeps it moving over very light percussion. Sections: Hook 1-8, Play 9-16.",
+			"Playful 128 BPM F-major strut: a low-voiced cat sings a hook that keeps coming back, the piano answers when it breathes, and the percussion stays very light. Sections: Hook 1-8, Strut 9-16, Sigh 17-24, Home 25-32.",
 		accentColor: "#fdba74",
 	},
 	"demo-breakcore-battle-v1": {
