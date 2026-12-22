@@ -5,6 +5,7 @@ import { breakcorePetalsSong } from "./breakcorePetalsDemo";
 import { breakcoreShatteredHaloSong } from "./breakcoreShatteredHaloDemo";
 import { catIslandSong } from "./catIslandDemo";
 import { mainMenuAmbienceSong } from "./mainMenuAmbienceDemo";
+import { MINIGAME_SONGS } from "./minigames/minigameSongs";
 import { modernAfterglowSong } from "./modernBreakcoreDemo";
 import { sunnyNapSong } from "./sunnyNapDemo";
 import {
@@ -60,6 +61,60 @@ export const DEMO_SONG_METADATA: Record<string, DemoSongMetadata> = {
 		description:
 			"Slow, chill 72 BPM D-major loop: a sighing piano tune over rocking chords, a warm pad, and a sleepy cat that hums the middle part. Sections: Sunbeam 1-8, Dreaming 9-16, Stretch 17-24.",
 		accentColor: "#c4b5fd",
+	},
+	"demo-game-fruit-drop": {
+		category: "ambient",
+		badge: "Mini-game · Fruit Drop",
+		description:
+			"Relaxed 124 BPM bossa nova with electric piano for planning the next drop.",
+		accentColor: "#86efac",
+	},
+	"demo-game-frenzy": {
+		category: "ambient",
+		badge: "Mini-game · Frenzy",
+		description:
+			"Fast, bright 168 BPM dance-pop with sparkling plucks and a bouncing piano.",
+		accentColor: "#f472b6",
+	},
+	"demo-game-slash": {
+		category: "ambient",
+		badge: "Mini-game · Slash",
+		description:
+			"150 BPM ninja-cat adventure: plucked harp, staccato strings and running taps.",
+		accentColor: "#fca5a5",
+	},
+	"demo-game-skewer": {
+		category: "ambient",
+		badge: "Mini-game · Skewer Sizzle",
+		description:
+			"Swaggering 108 BPM grill funk with off-beat keys and a bluesy cat.",
+		accentColor: "#fdba74",
+	},
+	"demo-game-jumble": {
+		category: "ambient",
+		badge: "Mini-game · Juice Jumble",
+		description:
+			"Dreamy 100 BPM puzzle music with water-drop bells and soft piano.",
+		accentColor: "#67e8f9",
+	},
+	"demo-game-basket": {
+		category: "ambient",
+		badge: "Mini-game · Fruit Basket",
+		description:
+			"Cheerful 132 BPM orchard hoedown with barn piano, fiddles and claps.",
+		accentColor: "#fde047",
+	},
+	"demo-game-cake": {
+		category: "ambient",
+		badge: "Mini-game · Cake Stack",
+		description: "Swaying 156 BPM waltz with a music box and harp.",
+		accentColor: "#f9a8d4",
+	},
+	"demo-game-cafe": {
+		category: "ambient",
+		badge: "Mini-game · Café Rush",
+		description: "Busy swing jazz with a walking bass and a cat that scats.",
+		accentColor: "#d6b48c",
 	},
 	"demo-breakcore-battle-v1": {
 		category: "breakcore",
@@ -124,6 +179,7 @@ export const MODERN_DEMO_SONGS: Array<SongProject> = [
 	modernAfterglowSong,
 	catIslandSong,
 	sunnyNapSong,
+	...MINIGAME_SONGS.map(({ song }) => song),
 ];
 
 /** Every built-in demo, both engines (used to look demos up by id). */
