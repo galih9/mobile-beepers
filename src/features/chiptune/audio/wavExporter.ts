@@ -18,7 +18,33 @@ const writeAsciiString = (
 	}
 };
 
-const encodeAudioBufferToWav = (audioBuffer: AudioBuffer): Blob => {
+/** "smpl" chunk with one forward loop over the whole file, header included */
+const LOOP_CHUNK_LENGTH = 68;
+
+/**
+ * Marks the whole file as a forward loop. Godot and most samplers read this
+ * chunk, so the exported file loops without any import settings.
+ */
+const writeLoopChunk = (
+	view: DataView,
+	offset: number,
+	sampleRate: number,
+	frameCount: number
+): void => {
+	writeAsciiString(view, offset, "smpl");
+	view.setUint32(offset + 4, LOOP_CHUNK_LENGTH - 8, true);
+	view.setUint32(offset + 16, Math.round(1_000_000_000 / sampleRate), true);
+	view.setUint32(offset + 20, 60, true); // MIDI unity note
+	view.setUint32(offset + 36, 1, true); // Number of loops
+	view.setUint32(offset + 48, 0, true); // Loop type: forward
+	view.setUint32(offset + 52, 0, true); // First frame
+	view.setUint32(offset + 56, frameCount - 1, true); // Last frame, inclusive
+};
+
+export const encodeAudioBufferToWav = (
+	audioBuffer: AudioBuffer,
+	markLoop = false
+): Blob => {
 	const channelCount = audioBuffer.numberOfChannels;
 	const sampleRate = audioBuffer.sampleRate;
 	const frameCount = audioBuffer.length;
@@ -26,11 +52,14 @@ const encodeAudioBufferToWav = (audioBuffer: AudioBuffer): Blob => {
 	const blockAlign = channelCount * bytesPerSample;
 	const dataByteLength = frameCount * blockAlign;
 	const headerLength = 44;
-	const buffer = new ArrayBuffer(headerLength + dataByteLength);
+	const loopChunkLength = markLoop ? LOOP_CHUNK_LENGTH : 0;
+	const buffer = new ArrayBuffer(
+		headerLength + dataByteLength + loopChunkLength
+	);
 	const view = new DataView(buffer);
 
 	writeAsciiString(view, 0, "RIFF");
-	view.setUint32(4, 36 + dataByteLength, true);
+	view.setUint32(4, 36 + dataByteLength + loopChunkLength, true);
 	writeAsciiString(view, 8, "WAVE");
 	writeAsciiString(view, 12, "fmt ");
 	view.setUint32(16, 16, true);
@@ -58,6 +87,10 @@ const encodeAudioBufferToWav = (audioBuffer: AudioBuffer): Blob => {
 			view.setInt16(writeOffset, intSample, true);
 			writeOffset += bytesPerSample;
 		}
+	}
+
+	if (markLoop) {
+		writeLoopChunk(view, headerLength + dataByteLength, sampleRate, frameCount);
 	}
 
 	return new Blob([buffer], { type: "audio/wav" });
@@ -114,7 +147,8 @@ export interface RenderOptions {
 	/**
 	 * Game-ready loop: the reverb / release tail that rings past the loop end is
 	 * folded back onto the start and the file is trimmed to the exact loop
-	 * length, so it repeats with no gap and no cut-off tails.
+	 * length, so it repeats with no gap and no cut-off tails. WAV files also get
+	 * loop markers, which Godot picks up on import.
 	 */
 	seamlessLoop?: boolean;
 }
@@ -290,7 +324,8 @@ export const renderSongToWavBlob = async (
 	options: RenderOptions = {}
 ): Promise<Blob> => {
 	return encodeAudioBufferToWav(
-		await renderSongToAudioBuffer(song, loopCount, options)
+		await renderSongToAudioBuffer(song, loopCount, options),
+		options.seamlessLoop
 	);
 };
 

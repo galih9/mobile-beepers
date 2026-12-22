@@ -108,6 +108,7 @@ export type SongEngine = "chiptune" | "modern";
  * - grandPiano / strings / harp: real recorded samples (Salamander grand,
  *   violin + cello section, concert harp)
  * - superSaw / pad / pluck / softLead / ePiano / bell: polyphonic synths
+ * - meow: a resonant saw "cat voice" whose filter opens and closes like a mouth
  * - reeseBass / subBass: bass synths
  * - drumKit / breakKit: synthesized modern kits on the 8 drum pads
  * - sampler: your own sample played chromatically
@@ -123,6 +124,7 @@ export type ModernEngine =
 	| "softLead"
 	| "ePiano"
 	| "bell"
+	| "meow"
 	| "reeseBass"
 	| "subBass"
 	| "drumKit"

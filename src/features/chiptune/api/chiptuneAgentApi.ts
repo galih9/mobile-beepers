@@ -666,7 +666,7 @@ export const chiptuneAgentApi: ChiptuneAgentApi = {
 			play: "Start live playback.",
 			stop: "Stop live playback.",
 			setStudioMode:
-				"Switch between 'modern' (modern music maker: sampled piano / strings / harp, supersaw, pad, pluck, FM keys, reese / sub bass, punchy + jungle break kits, user sampler and break slicer, studio FX), 'music' (retro chiptune composer) and 'sfx' (retro SFX & short track creator). Each mode keeps its own project.",
+				"Switch between 'modern' (modern music maker: sampled piano / strings / harp, supersaw, pad, pluck, FM keys, meow cat voice, reese / sub bass, punchy + jungle break kits, user sampler and break slicer, studio FX), 'music' (retro chiptune composer) and 'sfx' (retro SFX & short track creator). Each mode keeps its own project.",
 			modernMode:
 				"In 'modern' mode apply presets from listModernPresets() and tweak them with updateModernSettings(channelIndex, { cutoff, resonance, filterEnv, spread, tune, drive, chorus, delayMix, delayDivision, delayFeedback, reverbSend, sidechain, lowCut }). Volume, pan and attack/decay/sustain/release stay on updateChannelInstrument. Drum kits use pads 0-7 (kick, snare, closed hat, open hat, low tom, high tom, clap, crash/ride); a kit kick ducks every channel with sidechain > 0. Slicer channels: C3 (48) = slice 1, one slice per semitone.",
 			loadSfxPreset:
@@ -675,7 +675,7 @@ export const chiptuneAgentApi: ChiptuneAgentApi = {
 				"Generate procedural SFX notes ('laser', 'hurt', 'attack', 'jump', 'coin', 'random') on the selected channel and bar.",
 			exportSongJson: "Serialize current SongProject to JSON.",
 			exportWavBlob:
-				"exportWavBlob(loopCount?, { seamlessLoop? }) renders the current SongProject offline into a stereo WAV Blob. seamlessLoop: true folds the tail onto the start for a gapless game loop.",
+				"exportWavBlob(loopCount?, { seamlessLoop? }) renders the current SongProject offline into a stereo WAV Blob. seamlessLoop: true folds the tail onto the start for a gapless game loop and writes loop markers that Godot reads.",
 			exportMidiBlob:
 				"Export current SongProject to a standard multi-track MIDI Blob (SMF Format 1).",
 			exportMidiBytes:

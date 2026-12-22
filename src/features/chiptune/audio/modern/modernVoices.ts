@@ -593,6 +593,125 @@ const scheduleFmVoice = (
 	});
 };
 
+// ─── Meow engine ─────────────────────────────────────────────────────────────
+
+/**
+ * Cat voice: a saw through resonant filters that open and then close again like
+ * a mouth ("m-ya-ow"), with a scoop into the note and a droop at the end.
+ *
+ * - cutoff: mouth closed; filterEnv: how many octaves it opens
+ * - resonance: how nasal / vocal it sounds
+ * - spread: detunes a second saw for a thicker cat
+ */
+const scheduleMeowVoice = (request: VoiceRequest): void => {
+	const { context, settings, startTime, endTime } = request;
+	const shape = resolveShape(request);
+	const length = Math.max(0.03, endTime - startTime);
+	const frequency = midiToHz(request.pitch + settings.tune);
+
+	const amp = context.createGain();
+	const stopTime = scheduleAdsr(
+		amp.gain,
+		startTime,
+		endTime,
+		velocityGain(request.velocity) * 1.3,
+		shape.attack,
+		shape.decay,
+		shape.sustain,
+		shape.release
+	);
+	const topCut = context.createBiquadFilter();
+	topCut.type = "lowpass";
+	topCut.frequency.value = 5200;
+	amp.connect(topCut);
+	topCut.connect(request.output);
+
+	// Mouth shape. It never closes below the note itself, so high notes stay audible.
+	const closed = clamp(
+		Math.max(request.cutoffOverride ?? settings.cutoff, frequency * 1.1),
+		60,
+		12_000
+	);
+	const open = clamp(
+		closed * Math.pow(2, Math.max(0, settings.filterEnv)) * request.filterBoost,
+		60,
+		14_000
+	);
+	const closedAgain = clamp(request.cutoffSweepTo ?? closed, 60, 12_000);
+	const openTime = startTime + Math.min(0.16, length * 0.35);
+	const holdEnd = openTime + length * 0.12;
+	const closeTime = Math.max(holdEnd + 0.03, endTime + shape.release * 0.3);
+	const createFormant = (
+		type: BiquadFilterType,
+		q: number,
+		ratio: number,
+		level: number
+	): BiquadFilterNode => {
+		const filter = context.createBiquadFilter();
+		filter.type = type;
+		filter.Q.value = q;
+		filter.frequency.setValueAtTime(closed * ratio, startTime);
+		filter.frequency.exponentialRampToValueAtTime(open * ratio, openTime);
+		filter.frequency.setValueAtTime(open * ratio, holdEnd);
+		filter.frequency.exponentialRampToValueAtTime(
+			closedAgain * ratio,
+			closeTime
+		);
+		const gain = context.createGain();
+		gain.gain.value = level;
+		filter.connect(gain);
+		gain.connect(amp);
+		return filter;
+	};
+	const resonance = clamp(settings.resonance, 0.3, 18);
+	const formants = [
+		createFormant("lowpass", resonance, 1, 0.34),
+		createFormant("bandpass", 1 + resonance * 0.45, 1.55, 0.5),
+	];
+
+	const detunes =
+		settings.spread < 0.5
+			? [0]
+			: [-settings.spread * 0.5, settings.spread * 0.5];
+	const vibrato = context.createOscillator();
+	vibrato.frequency.value = 5.6;
+	const vibratoDepth = context.createGain();
+	vibratoDepth.gain.setValueAtTime(0, startTime);
+	vibratoDepth.gain.setValueAtTime(0, startTime + 0.22);
+	vibratoDepth.gain.linearRampToValueAtTime(14, startTime + 0.5);
+	vibrato.connect(vibratoDepth);
+
+	const scoopEnd = startTime + Math.min(0.08, length * 0.25);
+	const droopStart = Math.max(scoopEnd + 0.01, endTime - 0.04);
+	const oscillators = detunes.map((cents) => {
+		const oscillator = context.createOscillator();
+		oscillator.type = "sawtooth";
+		// The scoop and droop use frequency; note bends and slides use detune
+		oscillator.frequency.setValueAtTime(frequency * 0.94, startTime);
+		oscillator.frequency.linearRampToValueAtTime(frequency, scoopEnd);
+		oscillator.frequency.setValueAtTime(frequency, droopStart);
+		oscillator.frequency.linearRampToValueAtTime(frequency * 0.91, stopTime);
+		applyPitch(
+			oscillator.detune,
+			request.pitchPoints,
+			request.instrument.detuneCents + cents
+		);
+		vibratoDepth.connect(oscillator.detune);
+		const gain = context.createGain();
+		gain.gain.value = 1 / Math.sqrt(detunes.length);
+		oscillator.connect(gain);
+		formants.forEach((formant) => {
+			gain.connect(formant);
+		});
+		return oscillator;
+	});
+
+	[...oscillators, vibrato].forEach((source) => {
+		source.start(startTime);
+		source.stop(stopTime);
+	});
+};
+
 // ─── Sample engines ──────────────────────────────────────────────────────────
 
 const playBufferVoice = (
@@ -1064,6 +1183,10 @@ export const scheduleModernVoice = (request: VoiceRequest): boolean => {
 	}
 	if (engine === "ePiano" || engine === "bell") {
 		scheduleFmVoice(request, engine);
+		return true;
+	}
+	if (engine === "meow") {
+		scheduleMeowVoice(request);
 		return true;
 	}
 	const recipe = SYNTH_RECIPES[engine];

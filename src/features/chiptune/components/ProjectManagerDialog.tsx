@@ -1,5 +1,6 @@
 import {
 	ArrowDownTrayIcon,
+	ArrowPathIcon,
 	ArrowUpTrayIcon,
 	BoltIcon,
 	BookmarkSquareIcon,
@@ -137,6 +138,24 @@ export const ProjectManagerDialog = ({
 			setStatusMessage("WAV file exported offline!");
 		} catch {
 			setStatusMessage("Failed to render WAV audio.");
+		} finally {
+			setIsExportingWav(false);
+		}
+	};
+
+	const handleExportGameLoop = async (): Promise<void> => {
+		try {
+			setIsExportingWav(true);
+			setStatusMessage("Rendering a gapless game loop...");
+			const wavBlob = await renderSongToWavBlob(song, 1, {
+				seamlessLoop: true,
+			});
+			downloadBlobAsFile(wavBlob, `${sanitizeFilename(song.title)}-loop.wav`);
+			setStatusMessage(
+				`Game loop exported (bars ${song.loopStartBar + 1}-${song.loopEndBar + 1}). Godot loops it automatically.`
+			);
+		} catch {
+			setStatusMessage("Failed to render the game loop.");
 		} finally {
 			setIsExportingWav(false);
 		}
@@ -333,6 +352,17 @@ export const ProjectManagerDialog = ({
 				</button>
 
 				<button
+					className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-400 px-3 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-60"
+					disabled={isExportingWav}
+					title="Gapless WAV of the loop range, with loop markers for Godot"
+					type="button"
+					onClick={handleExportGameLoop}
+				>
+					<ArrowPathIcon aria-hidden="true" className="size-4" />
+					<span>Export game loop</span>
+				</button>
+
+				<button
 					className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
 					type="button"
 					onClick={handleExportMidi}
@@ -368,7 +398,7 @@ export const ProjectManagerDialog = ({
 				</button>
 
 				<button
-					className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-white hover:border-slate-600"
+					className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-white hover:border-slate-600"
 					type="button"
 					onClick={(): void => {
 						createNewProject();

@@ -3,6 +3,7 @@ import { breakcoreBattleV1Song } from "./breakcoreBattleDemo";
 import { amenOverdrive180Song } from "./breakcoreDemo";
 import { breakcorePetalsSong } from "./breakcorePetalsDemo";
 import { breakcoreShatteredHaloSong } from "./breakcoreShatteredHaloDemo";
+import { catIslandSong } from "./catIslandDemo";
 import { mainMenuAmbienceSong } from "./mainMenuAmbienceDemo";
 import { modernAfterglowSong } from "./modernBreakcoreDemo";
 import {
@@ -44,6 +45,13 @@ export const DEMO_SONG_METADATA: Record<string, DemoSongMetadata> = {
 			"174 BPM D-minor breakcore in the modern engine (sewerslvt / hkmori mood): sampled grand-piano hook, pumping dream pad, glass bells, sampled string counter-line, sub → reese bass and programmed jungle / crushed amen breaks. Sections: Glow 1-16, Surge 17-32. No stutters or pitch bends.",
 		accentColor: "#a78bfa",
 		featured: true,
+	},
+	"demo-cat-island": {
+		category: "ambient",
+		badge: "New · Island Loop",
+		description:
+			"Cozy 84 BPM F-major island loop: a simple piano tune, a cat that meows the melody and very light percussion. Sections: Morning 1-8, Meow 9-16, Nap 17-24, Home 25-32.",
+		accentColor: "#fdba74",
 	},
 	"demo-breakcore-battle-v1": {
 		category: "breakcore",
@@ -104,7 +112,10 @@ export const DEMO_SONGS: Array<SongProject> = [
 ];
 
 /** Demos for the modern music maker (Settings → Mode → Modern). */
-export const MODERN_DEMO_SONGS: Array<SongProject> = [modernAfterglowSong];
+export const MODERN_DEMO_SONGS: Array<SongProject> = [
+	modernAfterglowSong,
+	catIslandSong,
+];
 
 /** Every built-in demo, both engines (used to look demos up by id). */
 export const ALL_DEMO_SONGS: Array<SongProject> = [
