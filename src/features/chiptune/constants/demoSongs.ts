@@ -50,7 +50,7 @@ export const DEMO_SONG_METADATA: Record<string, DemoSongMetadata> = {
 		category: "ambient",
 		badge: "New · Island Loop",
 		description:
-			"Cozy 84 BPM F-major island loop: a simple piano tune, a cat that meows the melody and very light percussion. Sections: Morning 1-8, Meow 9-16, Nap 17-24, Home 25-32.",
+			"Bouncy C-major island loop: a cat meows a hopping tune from the first beat, a kitten answers, and a skipping piano keeps it moving over very light percussion. Sections: Hook 1-8, Play 9-16.",
 		accentColor: "#fdba74",
 	},
 	"demo-breakcore-battle-v1": {

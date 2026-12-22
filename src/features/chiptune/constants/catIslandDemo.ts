@@ -2,26 +2,22 @@ import type { Channel, NoteEvent, Pattern, SongProject } from "../types/music";
 import { cloneModernPresetConfiguration } from "./modernProject";
 
 /**
- * "Cat Island" — 32-bar, 84 BPM F-major loop for a cozy island (~1:31).
+ * "Cat Island" — a short, bouncy C-major loop for a playful island.
  *
- * Harmony, one chord per bar, four times round:
- *   F – Dm7 – Bbmaj7 – C | Am7 – Dm7 – Gm7 – C7
+ * Two 8-bar sections:
+ *  Hook  C – Am – F – G | C – Am – Dm7 – C. The cat has the tune from the very
+ *        first beat and a kitten answers in the gaps.
+ *  Play  F – G – Em – Am | F – G – C – G7. The piano asks, the cat answers, then
+ *        the cat takes over and a piano run leads back to the start.
  *
- * Sections (8 bars each)
- *  Morning  Piano alone states its tune, with two small mews in the gaps.
- *  Meow     The cat sings its own melody over plain piano chords.
- *  Nap      Piano tune again with a few bells, no cat melody and no percussion.
- *  Home     The cat melody returns, slightly varied, over broken piano chords.
- *
- * The cat is the loudest thing when it sings, so everything under it stays
- * small: piano chords sit below it, the bass is a quiet root note, and the
- * percussion is only soft hats and a gentle low tap (no kick or snare).
+ * What keeps it fun: short hopping notes, a light swing, a skipping piano (low
+ * note, chord, low note, chord) and no long gaps. What keeps the cat clear:
+ * piano chords stay below it, and the percussion is only soft hats, quiet claps
+ * and a gentle low tap (no kick or snare).
  */
 
 type NoteTuple = [step: number, pitch: number, duration: number, bend?: number];
 type Bar = Array<NoteTuple>;
-
-const TOTAL_BARS = 32;
 
 export interface CatIslandChord {
 	name: string;
@@ -33,139 +29,244 @@ export interface CatIslandChord {
 	tones: Array<number>;
 }
 
+const C: CatIslandChord = {
+	name: "C",
+	bass: [48, 43],
+	voicing: [60, 64, 67],
+	tones: [0, 4, 7],
+};
+const AM: CatIslandChord = {
+	name: "Am7",
+	bass: [45, 40],
+	voicing: [60, 64, 67],
+	tones: [9, 0, 4, 7],
+};
+const F: CatIslandChord = {
+	name: "Fmaj7",
+	bass: [41, 48],
+	voicing: [57, 60, 65],
+	tones: [5, 9, 0, 4],
+};
+const G: CatIslandChord = {
+	name: "G7",
+	bass: [43, 50],
+	voicing: [59, 62, 65],
+	tones: [7, 11, 2, 5],
+};
+const DM: CatIslandChord = {
+	name: "Dm7",
+	bass: [38, 45],
+	voicing: [57, 60, 65],
+	tones: [2, 5, 9, 0],
+};
+const EM: CatIslandChord = {
+	name: "Em7",
+	bass: [40, 47],
+	voicing: [59, 62, 64],
+	tones: [4, 7, 11, 2],
+};
+
+/** One chord per bar */
 export const CAT_ISLAND_CHORDS: Array<CatIslandChord> = [
-	{ name: "Fmaj7", bass: [41, 48], voicing: [57, 60, 64], tones: [5, 9, 0, 4] },
-	{ name: "Dm7", bass: [38, 45], voicing: [57, 60, 65], tones: [2, 5, 9, 0] },
-	{
-		name: "Bbmaj7",
-		bass: [46, 53],
-		voicing: [57, 62, 65],
-		tones: [10, 2, 5, 9],
-	},
-	{ name: "C", bass: [48, 43], voicing: [55, 60, 64], tones: [0, 4, 7] },
-	{ name: "Am7", bass: [45, 52], voicing: [55, 60, 64], tones: [9, 0, 4, 7] },
-	{ name: "Dm7", bass: [38, 45], voicing: [57, 60, 65], tones: [2, 5, 9, 0] },
-	{ name: "Gm7", bass: [43, 50], voicing: [58, 62, 65], tones: [7, 10, 2, 5] },
-	{ name: "C7", bass: [48, 43], voicing: [58, 60, 64], tones: [0, 4, 7, 10] },
+	C,
+	AM,
+	F,
+	G,
+	C,
+	AM,
+	DM,
+	C,
+	F,
+	G,
+	EM,
+	AM,
+	F,
+	G,
+	C,
+	G,
 ];
 
-const PIANO_TUNE: Array<Bar> = [
-	[
-		[0, 69, 4],
-		[4, 72, 2],
-		[6, 74, 2],
-		[8, 72, 6],
-	],
-	[
-		[0, 69, 4],
-		[4, 65, 4],
-		[8, 69, 6],
-	],
-	[
-		[0, 70, 4],
-		[4, 74, 2],
-		[6, 72, 2],
-		[8, 70, 6],
-	],
-	[
-		[0, 67, 4],
-		[4, 72, 6],
-	],
-	[
-		[0, 72, 4],
-		[4, 76, 2],
-		[6, 77, 2],
-		[8, 76, 6],
-	],
-	[
-		[0, 74, 4],
-		[4, 72, 4],
-		[8, 69, 6],
-	],
-	[
-		[0, 70, 4],
-		[4, 74, 2],
-		[6, 72, 2],
-		[8, 70, 4],
-		[12, 67, 3],
-	],
-	[
-		[0, 72, 4],
-		[4, 70, 2],
-		[6, 69, 2],
-		[8, 67, 5],
-	],
-];
+const TOTAL_BARS = CAT_ISLAND_CHORDS.length;
 
 const CAT_TUNE: Array<Bar> = [
+	// Hook
 	[
-		[2, 72, 2],
-		[4, 77, 2],
-		[6, 76, 2],
-		[8, 72, 5],
+		[0, 72, 1],
+		[2, 76, 1],
+		[3, 79, 2],
+		[6, 76, 1],
+		[8, 79, 2],
+		[10, 81, 1],
+		[12, 79, 2],
+		[14, 76, 1],
 	],
 	[
-		[4, 69, 2],
-		[6, 72, 2],
-		[8, 74, 6, -2],
-	],
-	[
-		[2, 74, 2],
-		[4, 77, 2],
-		[6, 79, 2],
-		[8, 77, 5],
-	],
-	[
-		[8, 76, 2],
-		[10, 74, 2],
-		[12, 72, 3],
-	],
-	[
-		[2, 72, 2],
+		[0, 81, 2],
+		[3, 79, 1],
 		[4, 76, 2],
-		[6, 77, 2],
-		[8, 79, 5],
+		[7, 74, 1],
+		[8, 72, 3],
 	],
 	[
-		[4, 77, 2],
-		[6, 76, 2],
-		[8, 74, 6, -2],
+		[0, 72, 1],
+		[2, 74, 1],
+		[3, 77, 2],
+		[6, 74, 1],
+		[8, 77, 2],
+		[10, 79, 1],
+		[12, 81, 2],
+		[14, 77, 1],
 	],
 	[
-		[2, 70, 2],
+		[0, 79, 2],
+		[3, 77, 1],
+		[4, 74, 4, -2],
+	],
+	[
+		[0, 72, 1],
+		[2, 76, 1],
+		[3, 79, 2],
+		[6, 76, 1],
+		[8, 79, 2],
+		[10, 81, 1],
+		[12, 84, 3],
+	],
+	[
+		[0, 81, 2],
+		[3, 84, 1],
+		[4, 81, 2],
+		[7, 79, 1],
+		[8, 76, 3],
+	],
+	[
+		[0, 77, 1],
+		[2, 77, 1],
+		[3, 76, 1],
 		[4, 74, 2],
-		[6, 77, 2],
-		[8, 79, 4],
-		[13, 77, 2],
+		[6, 72, 1],
+		[8, 74, 2],
+		[10, 76, 1],
+		[12, 77, 2],
+		[14, 74, 1],
 	],
-	[[0, 76, 6, -2]],
+	[
+		[0, 76, 2],
+		[3, 74, 1],
+		[4, 72, 4],
+	],
+	// Play
+	[
+		[8, 81, 1],
+		[10, 81, 1],
+		[11, 79, 1],
+		[12, 77, 3],
+	],
+	[
+		[8, 83, 1],
+		[10, 83, 1],
+		[11, 81, 1],
+		[12, 79, 3],
+	],
+	[
+		[8, 79, 1],
+		[10, 79, 1],
+		[11, 77, 1],
+		[12, 76, 3],
+	],
+	[
+		[8, 76, 1],
+		[10, 79, 1],
+		[12, 81, 4],
+	],
+	[
+		[0, 81, 1],
+		[2, 81, 1],
+		[3, 79, 1],
+		[4, 77, 2],
+		[6, 76, 1],
+		[8, 77, 2],
+		[10, 79, 1],
+		[12, 81, 3],
+	],
+	[
+		[0, 83, 1],
+		[2, 83, 1],
+		[3, 81, 1],
+		[4, 79, 2],
+		[6, 77, 1],
+		[8, 74, 2],
+		[10, 77, 1],
+		[12, 79, 3],
+	],
+	[
+		[0, 84, 2],
+		[3, 79, 1],
+		[4, 76, 2],
+		[6, 79, 1],
+		[8, 84, 4, -2],
+	],
+	[
+		[12, 74, 1],
+		[14, 74, 1],
+	],
 ];
 
-/** Bars of the cat tune that change when it returns in "Home" */
-const CAT_TUNE_VARIATIONS: Record<number, Bar> = {
-	0: [
-		[2, 72, 2],
-		[4, 77, 2],
-		[6, 76, 2],
-		[8, 72, 4],
-		[13, 74, 2],
+/** Piano questions in "Play", and the run that leads back to the start */
+const PIANO_TUNE: Record<number, Bar> = {
+	8: [
+		[0, 69, 1],
+		[2, 72, 1],
+		[3, 77, 2],
+		[6, 76, 1],
 	],
-	2: [
-		[2, 74, 2],
-		[4, 77, 2],
-		[6, 79, 2],
-		[8, 81, 5],
+	9: [
+		[0, 71, 1],
+		[2, 74, 1],
+		[3, 79, 2],
+		[6, 77, 1],
 	],
-	4: [
-		[0, 79, 3],
-		[4, 76, 2],
-		[8, 72, 5],
+	10: [
+		[0, 67, 1],
+		[2, 71, 1],
+		[3, 76, 2],
+		[6, 74, 1],
+	],
+	11: [
+		[0, 69, 1],
+		[2, 72, 1],
+		[3, 76, 2],
+		[6, 74, 1],
+	],
+	15: [
+		[0, 67, 1],
+		[2, 71, 1],
+		[4, 74, 1],
+		[6, 77, 1],
+		[8, 79, 2],
+	],
+};
+
+/** Kitten answers in the cat's gaps (sounds an octave higher) */
+const KITTEN: Record<number, Bar> = {
+	1: [
+		[12, 64, 1],
+		[14, 67, 1],
+	],
+	3: [
+		[10, 67, 1],
+		[12, 65, 1],
+		[14, 67, 1],
+	],
+	5: [
+		[12, 67, 1],
+		[14, 64, 1],
 	],
 	7: [
-		[0, 76, 2],
-		[2, 74, 2],
-		[4, 72, 6],
+		[10, 67, 1],
+		[12, 64, 1],
+		[14, 67, 1],
 	],
+	14: [[14, 72, 1]],
 };
 
 let noteCounter = 0;
@@ -187,114 +288,74 @@ const createNote = (
 	};
 };
 
-/** Builds a part bar by bar; `section` counts 0-3, `bar` counts 0-7 inside it */
+/** Builds a part bar by bar */
 const buildPart = (
-	notesFor: (
-		section: number,
-		bar: number,
-		chord: CatIslandChord
-	) => Array<NoteEvent>
+	notesFor: (bar: number, chord: CatIslandChord) => Array<NoteEvent>
 ): Pick<Channel, "barSequence" | "patterns"> => {
 	const patterns: Record<string, Pattern> = {};
-	const barSequence = Array.from({ length: TOTAL_BARS }, (_, index) => {
-		const bar = index % CAT_ISLAND_CHORDS.length;
-		const chord = CAT_ISLAND_CHORDS[bar] as CatIslandChord;
-		const notes = notesFor(Math.floor(index / 8), bar, chord);
+	const barSequence = CAT_ISLAND_CHORDS.map((chord, bar) => {
+		const notes = notesFor(bar, chord);
 		if (notes.length === 0) {
 			return 0;
 		}
-		patterns[String(index + 1)] = { index: index + 1, notes };
-		return index + 1;
+		patterns[String(bar + 1)] = { index: bar + 1, notes };
+		return bar + 1;
 	});
 	return { barSequence, patterns };
 };
 
-const isCatSection = (section: number): boolean =>
-	section === 1 || section === 3;
-
-const pianoTune = buildPart((section, bar) =>
-	isCatSection(section)
-		? []
-		: (PIANO_TUNE[bar] ?? []).map(([step, pitch, duration]) =>
-				createNote(step, pitch, duration, step === 0 ? 0.9 : 0.82)
-			)
+const catMelody = buildPart((bar) =>
+	(CAT_TUNE[bar] ?? []).map(([step, pitch, duration, bend]) =>
+		createNote(step, pitch, duration, step % 4 === 0 ? 0.82 : 0.7, bend)
+	)
 );
 
-const pianoChords = buildPart((section, _bar, { bass, voicing }) => {
-	const leftHand = [
-		createNote(0, bass[0], 7, 0.64),
-		createNote(8, bass[1], 6, 0.54),
+const kitten = buildPart((bar) =>
+	(KITTEN[bar] ?? []).map(([step, pitch, duration]) =>
+		createNote(step, pitch, duration, 0.62)
+	)
+);
+
+const pianoTune = buildPart((bar) =>
+	(PIANO_TUNE[bar] ?? []).map(([step, pitch, duration]) =>
+		createNote(step, pitch, duration, step % 4 === 0 ? 0.92 : 0.84)
+	)
+);
+
+/** Skipping piano: low note, chord, low note, chord */
+const pianoChords = buildPart((bar, { bass, voicing }) => {
+	const notes = [
+		createNote(0, bass[0], 2, 0.7),
+		createNote(8, bass[1], 2, 0.62),
 	];
-	const [low, middle, high] = voicing;
-	if (section === 1) {
-		return [
-			...leftHand,
-			...voicing.map((pitch) => createNote(4, pitch, 3, 0.55)),
-			...voicing.map((pitch) => createNote(12, pitch, 3, 0.5)),
-		];
+	// The last bar leaves the space to the piano run
+	const chordSteps = bar === TOTAL_BARS - 1 ? [4] : [4, 12];
+	for (const step of chordSteps) {
+		notes.push(...voicing.map((pitch) => createNote(step, pitch, 2, 0.58)));
 	}
-	if (section === 3) {
-		return [
-			...leftHand,
-			...[middle, high, middle, low, middle, high].map((pitch, index) =>
-				createNote(2 + index * 2, pitch, 2, 0.54)
-			),
-		];
+	if (bar % 2 === 0) {
+		notes.push(createNote(14, voicing[1], 1, 0.46));
 	}
-	return [...leftHand, createNote(4, low, 3, 0.48)];
+	return notes;
 });
 
-const catMelody = buildPart((section, bar) => {
-	if (!isCatSection(section)) {
-		return [];
-	}
-	const varied = section === 3 ? CAT_TUNE_VARIATIONS[bar] : undefined;
-	return (varied ?? CAT_TUNE[bar] ?? []).map(([step, pitch, duration, bend]) =>
-		createNote(step, pitch, duration, duration >= 4 ? 0.8 : 0.7, bend)
-	);
-});
-
-/** Kitten answers at the end of a piano phrase (sounds an octave higher) */
-const kitten = buildPart((section, bar) => {
-	if (isCatSection(section) || (section === 2 && bar === 3)) {
-		return [];
-	}
-	if (bar === 3) {
-		return [createNote(11, 64, 1, 0.55), createNote(13, 67, 2, 0.65)];
-	}
-	return bar === 7 ? [createNote(13, 67, 2, 0.6)] : [];
-});
-
-const bells = buildPart((section, bar, { voicing }) =>
-	section === 2
-		? [
-				createNote(bar % 2 === 0 ? 6 : 4, voicing[2] + 12, 4, 0.4),
-				createNote(12, voicing[1] + 12, 4, 0.34),
-			]
-		: []
-);
-
-const softBass = buildPart((section, _bar, { bass }) =>
-	isCatSection(section) ? [createNote(0, bass[0], 7, 0.5)] : []
-);
+const softBass = buildPart((_bar, { bass }) => [
+	createNote(0, bass[0], 3, 0.5),
+	createNote(8, bass[1], 3, 0.42),
+]);
 
 const HAT = 2;
 const LOW_TAP = 4;
-const percussion = buildPart((section, bar) => {
-	// "Morning" gets a few hats at the end only, "Nap" gets none
-	if (section === 2 || (section === 0 && bar < 4)) {
-		return [];
-	}
-	const hats = [4, 12].map((step) => createNote(step, HAT, 1, 0.34));
-	return section === 0
-		? hats
-		: [
-				...hats,
-				createNote(8, HAT, 1, 0.2),
-				createNote(14, HAT, 1, 0.18),
-				createNote(0, LOW_TAP, 1, 0.26),
-			];
-});
+const CLAP = 6;
+const percussion = buildPart(() => [
+	createNote(0, LOW_TAP, 1, 0.3),
+	createNote(8, LOW_TAP, 1, 0.24),
+	createNote(4, CLAP, 1, 0.2),
+	createNote(12, CLAP, 1, 0.22),
+	...[2, 6, 10, 14].map((step) => createNote(step, HAT, 1, 0.38)),
+	createNote(7, HAT, 1, 0.2),
+	createNote(15, HAT, 1, 0.22),
+]);
 
 interface ChannelOptions {
 	id: string;
@@ -304,6 +365,7 @@ interface ChannelOptions {
 	volume: number;
 	pan?: number;
 	type?: Channel["type"];
+	envelope?: Partial<Pick<Channel["instrument"], "attack" | "release">>;
 	modern?: Partial<NonNullable<Channel["instrument"]["modern"]>>;
 }
 
@@ -324,6 +386,7 @@ const createChannel = (
 		solo: false,
 		instrument: {
 			...instrument,
+			...options.envelope,
 			volume: options.volume,
 			pan: options.pan ?? 0,
 			modern: { ...instrument.modern, ...options.modern },
@@ -337,17 +400,17 @@ export const catIslandSong: SongProject = {
 	title: "Cat Island",
 	author: "UltraBeep Demo",
 	engine: "modern",
-	bpm: 84,
+	bpm: 135,
 	beatsPerBar: 4,
 	stepsPerBeat: 4,
 	totalBars: TOTAL_BARS,
 	loopStartBar: 0,
 	loopEndBar: TOTAL_BARS - 1,
-	swing: 0,
-	rootKey: "F",
+	swing: 0.3,
+	rootKey: "C",
 	scale: "major",
 	masterVolume: 1,
-	sections: ["Morning", "Meow", "Nap", "Home"].map((name, index) => ({
+	sections: ["Hook", "Play"].map((name, index) => ({
 		id: `ci-section-${name.toLowerCase()}`,
 		name,
 		startBar: index * 8,
@@ -361,6 +424,7 @@ export const catIslandSong: SongProject = {
 			color: "#fdba74",
 			presetId: "modern-meow-lead",
 			volume: 0.5,
+			envelope: { attack: 0.014, release: 0.09 },
 		}),
 		createChannel(kitten, {
 			id: "ci-kitten",
@@ -382,16 +446,8 @@ export const catIslandSong: SongProject = {
 			name: "Piano Chords",
 			color: "#fcd34d",
 			presetId: "modern-grand-piano",
-			volume: 1,
+			volume: 0.8,
 			pan: -0.1,
-		}),
-		createChannel(bells, {
-			id: "ci-bells",
-			name: "Bells",
-			color: "#a5f3fc",
-			presetId: "modern-glass-bells",
-			volume: 0.3,
-			pan: 0.2,
 		}),
 		createChannel(softBass, {
 			id: "ci-bass",
