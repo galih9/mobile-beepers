@@ -5,7 +5,7 @@ import type {
 	Pattern,
 	SongProject,
 } from "../types/music";
-import { cloneModernPresetConfiguration } from "./modernProject";
+import { createModernSongChannel } from "./modernSongChannel";
 
 /**
  * "Cat Island" — a 32-bar, 128 BPM F-major strut for a playful island (1:00).
@@ -450,44 +450,6 @@ const percussion = buildPart((bar) => {
 	];
 });
 
-interface ChannelOptions {
-	id: string;
-	name: string;
-	color: string;
-	presetId: string;
-	volume: number;
-	pan?: number;
-	type?: Channel["type"];
-	envelope?: Partial<Pick<Channel["instrument"], "attack" | "release">>;
-	modern?: Partial<NonNullable<Channel["instrument"]["modern"]>>;
-}
-
-const createChannel = (
-	part: Pick<Channel, "barSequence" | "patterns">,
-	options: ChannelOptions
-): Channel => {
-	const instrument = cloneModernPresetConfiguration(options.presetId);
-	if (!instrument?.modern) {
-		throw new Error(`Missing modern preset ${options.presetId}`);
-	}
-	return {
-		id: options.id,
-		name: options.name,
-		type: options.type ?? "pitch",
-		color: options.color,
-		muted: false,
-		solo: false,
-		instrument: {
-			...instrument,
-			...options.envelope,
-			volume: options.volume,
-			pan: options.pan ?? 0,
-			modern: { ...instrument.modern, ...options.modern },
-		},
-		...part,
-	};
-};
-
 export const catIslandSong: SongProject = {
 	id: "demo-cat-island",
 	title: "Cat Island",
@@ -511,7 +473,7 @@ export const catIslandSong: SongProject = {
 	})),
 	updatedAt: 1766400000000,
 	channels: [
-		createChannel(catMelody, {
+		createModernSongChannel(catMelody, {
 			id: "ci-cat",
 			name: "Cat",
 			color: "#fdba74",
@@ -520,14 +482,14 @@ export const catIslandSong: SongProject = {
 			envelope: { attack: 0.02, release: 0.12 },
 			modern: { cutoff: 520, filterEnv: 1.7 },
 		}),
-		createChannel(pianoTune, {
+		createModernSongChannel(pianoTune, {
 			id: "ci-piano",
 			name: "Piano Tune",
 			color: "#fde68a",
 			presetId: "modern-grand-piano",
 			volume: 1.2,
 		}),
-		createChannel(pianoChords, {
+		createModernSongChannel(pianoChords, {
 			id: "ci-piano-chords",
 			name: "Piano Chords",
 			color: "#fcd34d",
@@ -535,7 +497,7 @@ export const catIslandSong: SongProject = {
 			volume: 1.1,
 			pan: -0.1,
 		}),
-		createChannel(leftHand, {
+		createModernSongChannel(leftHand, {
 			id: "ci-piano-left",
 			name: "Piano Left Hand",
 			color: "#fbbf24",
@@ -543,7 +505,7 @@ export const catIslandSong: SongProject = {
 			volume: 1,
 			pan: -0.15,
 		}),
-		createChannel(softBass, {
+		createModernSongChannel(softBass, {
 			id: "ci-bass",
 			name: "Soft Bass",
 			color: "#93c5fd",
@@ -551,7 +513,7 @@ export const catIslandSong: SongProject = {
 			volume: 0.22,
 			modern: { sidechain: 0, drive: 0 },
 		}),
-		createChannel(percussion, {
+		createModernSongChannel(percussion, {
 			id: "ci-percussion",
 			name: "Light Percussion",
 			color: "#cbd5e1",

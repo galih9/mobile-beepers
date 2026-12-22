@@ -6,6 +6,7 @@ import { breakcoreShatteredHaloSong } from "./breakcoreShatteredHaloDemo";
 import { catIslandSong } from "./catIslandDemo";
 import { mainMenuAmbienceSong } from "./mainMenuAmbienceDemo";
 import { modernAfterglowSong } from "./modernBreakcoreDemo";
+import { sunnyNapSong } from "./sunnyNapDemo";
 import {
 	CHANNEL_COLOR_PALETTE,
 	createBlankSongProject,
@@ -52,6 +53,13 @@ export const DEMO_SONG_METADATA: Record<string, DemoSongMetadata> = {
 		description:
 			"Playful 128 BPM F-major strut: a low-voiced cat sings a hook that keeps coming back, the piano answers when it breathes, and the percussion stays very light. Sections: Hook 1-8, Strut 9-16, Sigh 17-24, Home 25-32.",
 		accentColor: "#fdba74",
+	},
+	"demo-sunny-nap": {
+		category: "ambient",
+		badge: "New · Island Loop",
+		description:
+			"Slow, chill 72 BPM D-major loop: a sighing piano tune over rocking chords, a warm pad, and a sleepy cat that hums the middle part. Sections: Sunbeam 1-8, Dreaming 9-16, Stretch 17-24.",
+		accentColor: "#c4b5fd",
 	},
 	"demo-breakcore-battle-v1": {
 		category: "breakcore",
@@ -115,6 +123,7 @@ export const DEMO_SONGS: Array<SongProject> = [
 export const MODERN_DEMO_SONGS: Array<SongProject> = [
 	modernAfterglowSong,
 	catIslandSong,
+	sunnyNapSong,
 ];
 
 /** Every built-in demo, both engines (used to look demos up by id). */
